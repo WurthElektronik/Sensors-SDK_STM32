@@ -36,7 +36,10 @@
  * @brief Default sensor interface configuration.
  */
 static WE_sensorInterface_t PDDSDefaultSensorInterface = {
-    .sensorType = WE_PDDS, .interfaceType = WE_i2c, .options = {.i2c = {.address = PDDS_I2C_DEFAULT, .burstMode = 0, .protocol = WE_i2cProtocol_RegisterBased, .useRegAddrMsbForMultiBytesRead = 0, .reserved = 0}, .spi = {.chipSelectPort = 0, .chipSelectPin = 0, .burstMode = 0, .duplexMode = 0, .reserved = 0, .sensorSpecificSettings = NULL}, .readTimeout = 1000, .writeTimeout = 1000}, .handle = 0};
+    .sensorType = WE_PDDS,
+    .interfaceType = WE_i2c,
+    .options = {.i2c = {.address = PDDS_I2C_DEFAULT, .burstMode = 0, .protocol = WE_i2cProtocol_RegisterBased, .useRegAddrMsbForMultiBytesRead = 0, .reserved = 0}, .spi = {.chipSelectPort = 0, .chipSelectPin = 0, .burstMode = 0, .duplexMode = 0, .dma = 0, .reserved = 0, .sensorSpecificSettings = NULL}, .readTimeout = 1000, .writeTimeout = 1000},
+    .handle = 0};
 /**
  * @brief Describes whether it's an read or write SPI operation
  */
@@ -314,7 +317,6 @@ int8_t PDDS_SPI_Wait_DataReady(WE_sensorInterface_t* sensorInterface, uint32_t t
         /* rxBuf[2] = actual STATUS register byte                        */
         pdds_status_reg_t* statusP = (pdds_status_reg_t*)&rxBuf[2];
         if ((statusP->drdy != 0U) && (statusP->errorCode == 0U))
-
         {
             return WE_SUCCESS;
         }
@@ -506,14 +508,13 @@ int8_t PDDS_getPressureAndTemperature_float(WE_sensorInterface_t* sensorInterfac
 #endif /* WE_USE_FLOAT */
 
 /**
- * @brief Set OSR for pressure (0xA6) and temperature (0xA7) channels.
+ * @brief I2C: Set OSR for the pressure channel (0xA6).
  *        Performs read-modify-write on bits [2:0] only; all other bits are preserved.
  * @param[in] sensorInterface Pointer to sensor interface
- * @param[in] osrP            OSR for pressure channel    (pdds_osr_t)
- * @param[in] osrT            OSR for temperature channel (pdds_osr_t)
+ * @param[in] osrP            OSR for pressure channel (pdds_osr_t)
  * @retval Error code
  */
-int8_t PDDS_I2C_SetOSR(WE_sensorInterface_t* sensorInterface, pdds_osr_t osrP, pdds_osr_t osrT)
+int8_t PDDS_I2C_SetOSR(WE_sensorInterface_t* sensorInterface, pdds_osr_t osrP)
 {
     if (NULL == sensorInterface)
     {
@@ -521,7 +522,6 @@ int8_t PDDS_I2C_SetOSR(WE_sensorInterface_t* sensorInterface, pdds_osr_t osrP, p
     }
 
     pdds_p_config_reg_t pCfg = {0};
-    pdds_t_config_reg_t tCfg = {0};
 
     if (WE_SUCCESS != PDDS_ReadReg(sensorInterface, PDDS_REG_P_CONFIG, 1U, (uint8_t*)&pCfg))
     {
@@ -535,33 +535,20 @@ int8_t PDDS_I2C_SetOSR(WE_sensorInterface_t* sensorInterface, pdds_osr_t osrP, p
         return WE_FAIL;
     }
 
-    if (WE_SUCCESS != PDDS_ReadReg(sensorInterface, PDDS_REG_T_CONFIG, 1U, (uint8_t*)&tCfg))
-    {
-        return WE_FAIL;
-    }
-
-    tCfg.osr_t = (uint8_t)osrT;
-
-    if (WE_SUCCESS != PDDS_WriteReg(sensorInterface, PDDS_REG_T_CONFIG, 1U, (uint8_t*)&tCfg))
-    {
-        return WE_FAIL;
-    }
-
     return WE_SUCCESS;
 }
 
 /**
- * @brief SPI: Set OSR for pressure (0xA6) and temperature (0xA7) channels.
+ * @brief SPI: Set OSR for the pressure channel (0xA6).
  *        Performs read-modify-write on bits [2:0] only; all other bits are preserved.
- *        Each register requires a separate read frame and write frame via the
+ *        The register requires a separate read frame and write frame via the
  *        16-bit SPI instruction header.
  *
  * @param[in] sensorInterface Pointer to sensor interface
- * @param[in] osrP            OSR for pressure channel    (pdds_osr_t)
- * @param[in] osrT            OSR for temperature channel (pdds_osr_t)
+ * @param[in] osrP            OSR for pressure channel (pdds_osr_t)
  * @retval Error code
  */
-int8_t PDDS_SPI_SetOSR(WE_sensorInterface_t* sensorInterface, pdds_osr_t osrP, pdds_osr_t osrT)
+int8_t PDDS_SPI_SetOSR(WE_sensorInterface_t* sensorInterface, pdds_osr_t osrP)
 {
     if (NULL == sensorInterface)
     {
@@ -587,28 +574,6 @@ int8_t PDDS_SPI_SetOSR(WE_sensorInterface_t* sensorInterface, pdds_osr_t osrP, p
     txBuf[2] = rxBuf[2];
     pdds_p_config_reg_t* pCfgP = (pdds_p_config_reg_t*)&txBuf[2];
     pCfgP->osr_p = (uint8_t)osrP;
-
-    if (WE_SUCCESS != PDDS_SPITransceive(sensorInterface, sizeof(txBuf), txBuf, rxBuf))
-    {
-        return WE_FAIL;
-    }
-
-    /* --- T_CONFIG (0xA7) read-modify-write --- */
-
-    /* Read T_CONFIG: R/W=1 (read), 1 byte */
-    PDDS_SPI_BuildInstructionHeader(PDDS_SPI_CMD_READ, PDDS_REG_T_CONFIG, 1U, &txBuf[0]);
-    txBuf[2] = 0x00U;
-
-    if (WE_SUCCESS != PDDS_SPITransceive(sensorInterface, sizeof(txBuf), txBuf, rxBuf))
-    {
-        return WE_FAIL;
-    }
-
-    /* Write T_CONFIG: R/W=0 (write), 1 byte */
-    PDDS_SPI_BuildInstructionHeader(PDDS_SPI_CMD_WRITE, PDDS_REG_T_CONFIG, 1U, &txBuf[0]);
-    txBuf[2] = rxBuf[2];
-    pdds_t_config_reg_t* tCfgP = (pdds_t_config_reg_t*)&txBuf[2];
-    tCfgP->osr_t = (uint8_t)osrT;
 
     if (WE_SUCCESS != PDDS_SPITransceive(sensorInterface, sizeof(txBuf), txBuf, rxBuf))
     {

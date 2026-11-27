@@ -60,6 +60,7 @@ There are example projects for the STM32G031xx and STM32L432xx MCUs. The example
 | WSEN_PDMS_25131308XXX05_SPI | Basic usage of the PDMS differential sensor connected via SPI. |
 | WSEN_PDDS_25131310XXX01 | Basic usage of the PDDS differential sensor connected via I2C. |
 | WSEN_PDDS_25131310XXX01_SPI | Basic usage of the PDDS differential sensor connected via SPI. |
+| WSEN_ITDS_2533030301601_SPI | Basic usage of the high-bandwidth ITDS accelerometer connected via SPI. |
 
 
 # First steps

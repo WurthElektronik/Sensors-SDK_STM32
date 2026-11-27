@@ -37,10 +37,11 @@
 /**
  * @brief Default sensor interface configuration.
  */
-static WE_sensorInterface_t padsDefaultSensorInterface = {.sensorType = WE_PADS,
-                                                          .interfaceType = WE_i2c,
-                                                          .options = {.i2c = {.address = PADS_ADDRESS_I2C_1, .burstMode = 0, .protocol = WE_i2cProtocol_RegisterBased, .useRegAddrMsbForMultiBytesRead = 0, .reserved = 0}, .spi = {.chipSelectPort = 0, .chipSelectPin = 0, .burstMode = 0, .duplexMode = 0, .reserved = 0, .sensorSpecificSettings = NULL}, .readTimeout = 1000, .writeTimeout = 1000},
-                                                          .handle = 0};
+static WE_sensorInterface_t padsDefaultSensorInterface = {
+    .sensorType = WE_PADS,
+    .interfaceType = WE_i2c,
+    .options = {.i2c = {.address = PADS_ADDRESS_I2C_1, .burstMode = 0, .protocol = WE_i2cProtocol_RegisterBased, .useRegAddrMsbForMultiBytesRead = 0, .reserved = 0}, .spi = {.chipSelectPort = 0, .chipSelectPin = 0, .burstMode = 0, .duplexMode = 0, .dma = 0, .reserved = 0, .sensorSpecificSettings = NULL}, .readTimeout = 1000, .writeTimeout = 1000},
+    .handle = 0};
 
 /* FIFO buffer stores pressure (3 bytes) and temperature (2 bytes) values. */
 uint8_t fifoBuffer[PADS_FIFO_BUFFER_SIZE * 5] = {0};

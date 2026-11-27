@@ -45,6 +45,21 @@ extern int8_t WE_SPITransceive(WE_sensorInterface_t* interface, uint16_t numByte
 
 extern int8_t WE_isSensorInterfaceReady(WE_sensorInterface_t* interface);
 
+/* Duplex communication for SPI via DMA (non-blocking) */
+extern int8_t WE_SPITransceive_DMA(WE_sensorInterface_t* interface, uint16_t numBytes, uint8_t* txData, uint8_t* rxData);
+
+/* Returns 1 if the last SPI DMA transfer has completed, 0 if still in progress */
+extern uint8_t WE_isDmaTransferComplete(void);
+
+/* Was the last finished DMA transfer OK? Only check after it has completed. */
+extern int8_t WE_getDmaTransferResult(void);
+
+/* Stop a DMA transfer that is stuck, and release its chip select. */
+extern int8_t WE_SPIAbort_DMA(WE_sensorInterface_t* interface);
+
+/* Non-blocking timeout check for the active SPI DMA transfer. */
+uint8_t WE_checkDmaTransferFailure(WE_sensorInterface_t* sensorInterface);
+
 /* Delay in milliseconds */
 extern void WE_Delay(uint32_t delay);
 

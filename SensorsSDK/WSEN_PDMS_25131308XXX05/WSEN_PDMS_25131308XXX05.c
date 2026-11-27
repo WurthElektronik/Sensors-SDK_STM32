@@ -39,10 +39,11 @@ static PDMS_Spi_CrcSelect_t defaultCrcSelect = PDMS_SPI_withoutCRC;
 /**
  * @brief Default sensor interface configuration.
  */
-static WE_sensorInterface_t PDMSDefaultSensorInterface = {.sensorType = WE_PDMS,
-                                                          .interfaceType = WE_i2c,
-                                                          .options = {.i2c = {.address = PDMS_I2C_ADDRESS_CRC, .burstMode = 1, .protocol = WE_i2cProtocol_Raw, .useRegAddrMsbForMultiBytesRead = 1, .reserved = 0}, .spi = {.chipSelectPort = 0, .chipSelectPin = 0, .burstMode = 1, .duplexMode = 1, .reserved = 0, .sensorSpecificSettings = &defaultCrcSelect}, .readTimeout = 1000, .writeTimeout = 1000},
-                                                          .handle = 0};
+static WE_sensorInterface_t PDMSDefaultSensorInterface = {
+    .sensorType = WE_PDMS,
+    .interfaceType = WE_i2c,
+    .options = {.i2c = {.address = PDMS_I2C_ADDRESS_CRC, .burstMode = 1, .protocol = WE_i2cProtocol_Raw, .useRegAddrMsbForMultiBytesRead = 1, .reserved = 0}, .spi = {.chipSelectPort = 0, .chipSelectPin = 0, .burstMode = 1, .duplexMode = 1, .dma = 0, .reserved = 0, .sensorSpecificSettings = &defaultCrcSelect}, .readTimeout = 1000, .writeTimeout = 1000},
+    .handle = 0};
 
 /**
  * @brief Read data from sensor.

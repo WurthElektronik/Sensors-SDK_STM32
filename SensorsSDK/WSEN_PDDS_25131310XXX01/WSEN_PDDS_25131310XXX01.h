@@ -49,14 +49,13 @@
 #define PDDS_REG_DATA_T_MSB (0x09) /**< Temperature output [15:8] */
 #define PDDS_REG_DATA_T_LSB (0x0A) /**< Temperature output [7:0] */
 #define PDDS_REG_CMD (0x30)        /**< Command register (R/W) */
-#define PDDS_REG_P_CONFIG (0xA6)   /**< P_config  register (R/W) – OSR pressure channel */
-#define PDDS_REG_T_CONFIG (0xA7)   /**< T_config1 register (R/W) – OSR temperature channel */
+#define PDDS_REG_P_CONFIG (0xA6)   /**< P_config register (R/W) – OSR pressure channel */
 
 /* Constants */
-#define PDDS_PRESSURE_SCALE_700KPA (8000.0f)         /**< 0 - 700 kPa  – high-pressure absolute */
-#define PDDS_PRESSURE_SCALE_100KPA (64000.0f)        /**< 0 - 100 kPa  – barometric / standard  */
-#define PDDS_PRESSURE_SCALE_35KPA (128000.0f)        /**< ±35 kPa       – differential / gauge   */
-#define PDDS_COMBINED_CONV_TIMEOUT_DEFAULT_MS (150U) /**< T_conv_T + T_conv_P + margin at OSR 32768X */
+#define PDDS_PRESSURE_SCALE_700KPA (8000.0f)         /**< Pressure range: 0 to 700 kPa */
+#define PDDS_PRESSURE_SCALE_100KPA (64000.0f)        /**< Pressure range: 0 to 100 kPa */
+#define PDDS_PRESSURE_SCALE_35KPA (128000.0f)        /**< Pressure range: ±35 kPa */
+#define PDDS_COMBINED_CONV_TIMEOUT_DEFAULT_MS (150U) /**< T_conv_T + T_conv_P + margin at OSR = 32768× */
 
 /**
  * @brief STATUS register (0x02, Read only)
@@ -64,7 +63,7 @@
 typedef struct
 {
     uint8_t drdy : 1;      /**< Bit  [0] data ready flag                                       */
-    uint8_t reserved : 3 ; /**< Bits [3:1] reserved                                            */
+    uint8_t reserved : 3;  /**< Bits [3:1] reserved                                            */
     uint8_t errorCode : 4; /**< Bits [7:4] error code - non-zero indicates an electrical error */
 } pdds_status_reg_t;
 
@@ -101,7 +100,7 @@ typedef struct
  */
 typedef enum
 {
-    PDDS_MEAS_COMBINED = 0x02,    /**< 3'b010: single shot mode temperature + pressure */
+    PDDS_MEAS_COMBINED = 0x02, /**< 3'b010: single shot mode temperature + pressure */
 } pdds_measMode_t;
 
 /**
@@ -140,11 +139,11 @@ int8_t PDDS_GetDefaultInterface(WE_sensorInterface_t* sensorInterface);
 int8_t PDDS_ActivateSPI(WE_sensorInterface_t* sensorInterface);
 int8_t PDDS_I2C_SetMeasurementMode(WE_sensorInterface_t* sensorInterface, pdds_measMode_t mode);
 int8_t PDDS_I2C_GetSingleShotRawPressureAndTemperature(WE_sensorInterface_t* sensorInterface, int32_t* rawPressure, int16_t* rawTemperature);
-int8_t PDDS_I2C_SetOSR(WE_sensorInterface_t* sensorInterface, pdds_osr_t osrP, pdds_osr_t osrT);
+int8_t PDDS_I2C_SetOSR(WE_sensorInterface_t* sensorInterface, pdds_osr_t osrP);
 int8_t PDDS_I2C_Wait_DataReady(WE_sensorInterface_t* sensorInterface, uint32_t timeout_ms);
 int8_t PDDS_SPI_SetMeasurementMode(WE_sensorInterface_t* sensorInterface, pdds_measMode_t mode);
 int8_t PDDS_SPI_GetSingleShotRawPressureAndTemperature(WE_sensorInterface_t* sensorInterface, int32_t* rawPressure, int16_t* rawTemperature);
-int8_t PDDS_SPI_SetOSR(WE_sensorInterface_t* sensorInterface, pdds_osr_t osrP, pdds_osr_t osrT);
+int8_t PDDS_SPI_SetOSR(WE_sensorInterface_t* sensorInterface, pdds_osr_t osrP);
 int8_t PDDS_SPI_Wait_DataReady(WE_sensorInterface_t* sensorInterface, uint32_t timeout_ms);
 
 #ifdef WE_USE_FLOAT

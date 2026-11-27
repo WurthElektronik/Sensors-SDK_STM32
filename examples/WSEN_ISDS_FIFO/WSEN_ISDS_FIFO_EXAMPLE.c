@@ -557,7 +557,7 @@ static void ISDS_startContinuousToFifoMode()
         {
             /* In this example, interrupt 0 is triggered if the FIFO buffer is either
        * filled up to threshold, is full or in case of an overrun */
-        	interrupt0Triggered = false;
+            interrupt0Triggered = false;
 
             /* Get FIFO status */
             ISDS_fifoStatus2_t status;

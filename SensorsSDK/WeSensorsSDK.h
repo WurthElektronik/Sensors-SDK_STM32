@@ -41,7 +41,7 @@
 /**
  * @brief SDK minor version number.
  */
-#define WE_SENSOR_SDK_MINOR_VERSION 8
+#define WE_SENSOR_SDK_MINOR_VERSION 9
 
 /**
  * @brief Return code for successful operations.
@@ -67,6 +67,7 @@ typedef enum
     WE_ISDS,    /* 3D accelerometer and 3D gyroscope */
     WE_PDMS,    /* GEN2 Differential pressure sensor */
     WE_PDDS,    /* Dual-side nozzle differential pressure sensor */
+    WE_HBWITDS, /* High Bandwidth Acceleration Sensor */
     WE_SENSOR_TYPE_MAX
 } WE_sensorType_t;
 
@@ -158,9 +159,14 @@ typedef struct
     uint8_t duplexMode : 1;
 
     /**
+   * @brief Enable DMA.
+   */
+    uint8_t dma : 1;
+
+    /**
    * @brief Currently unused.
    */
-    uint8_t reserved : 6;
+    uint8_t reserved : 5;
 
 } WE_spiOptions_t;
 

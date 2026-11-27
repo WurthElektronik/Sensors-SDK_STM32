@@ -37,10 +37,11 @@
 /**
  * @brief Default sensor interface configuration.
  */
-static WE_sensorInterface_t isdsDefaultSensorInterface = {.sensorType = WE_ISDS,
-                                                          .interfaceType = WE_i2c,
-                                                          .options = {.i2c = {.address = ISDS_ADDRESS_I2C_0, .burstMode = 0, .protocol = WE_i2cProtocol_RegisterBased, .useRegAddrMsbForMultiBytesRead = 0, .reserved = 0}, .spi = {.chipSelectPort = 0, .chipSelectPin = 0, .burstMode = 0, .duplexMode = 0, .reserved = 0, .sensorSpecificSettings = NULL}, .readTimeout = 1000, .writeTimeout = 1000},
-                                                          .handle = 0};
+static WE_sensorInterface_t isdsDefaultSensorInterface = {
+    .sensorType = WE_ISDS,
+    .interfaceType = WE_i2c,
+    .options = {.i2c = {.address = ISDS_ADDRESS_I2C_0, .burstMode = 0, .protocol = WE_i2cProtocol_RegisterBased, .useRegAddrMsbForMultiBytesRead = 0, .reserved = 0}, .spi = {.chipSelectPort = 0, .chipSelectPin = 0, .burstMode = 0, .duplexMode = 0, .dma = 0, .reserved = 0, .sensorSpecificSettings = NULL}, .readTimeout = 1000, .writeTimeout = 1000},
+    .handle = 0};
 
 /**
  * @brief Stores the current value of the accelerometer full scale parameter.
